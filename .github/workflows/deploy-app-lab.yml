@@ -20,8 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    environment:
-      name: lab
     outputs:
       action_mode: ${{ steps.state.outputs.action_mode }}
       commit_sha: ${{ steps.state.outputs.commit_sha }}
@@ -263,8 +261,6 @@ jobs:
     needs: resolve_app_state
     permissions:
       contents: write
-    environment:
-      name: lab
     env:
       APP_VERSION: ${{ needs.resolve_app_state.outputs.current_version }}
       AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
@@ -376,8 +372,6 @@ jobs:
       - publish_artifacts
     permissions:
       contents: read
-    environment:
-      name: lab
     env:
       API_GATEWAY_ID: ${{ vars.API_GATEWAY_ID || '' }}
       API_GATEWAY_NAME: ${{ vars.API_GATEWAY_NAME || '' }}
