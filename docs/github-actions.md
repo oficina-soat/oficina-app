@@ -1,6 +1,6 @@
 # GitHub Actions
 
-O repositório segue o ciclo de versionamento do `oficina-auth-lambda`, mas publicando uma imagem da aplicação no ECR e fazendo rollout no EKS criado pelo `oficina-infra-k8s`. Os workflows não declaram GitHub Environment para evitar aprovações manuais nos jobs; variáveis e secrets de deploy devem ficar em nível de repositório ou organização.
+O repositório usa o GitHub Environment `lab` e segue o ciclo de versionamento do `oficina-auth-lambda`, mas publicando uma imagem da aplicação no ECR e fazendo rollout no EKS criado pelo `oficina-infra-k8s`.
 
 Workflows disponíveis:
 
