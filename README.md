@@ -1,24 +1,8 @@
 # oficina-app
 
-## Status na Fase 4
+## Propósito
 
-Este repositório foi mantido como referência histórica e funcional da aplicação monolítica usada antes da decomposição da Fase 4. Ele não é o backend canônico da Fase 4 e não deve receber adaptações diretas para coexistir com os microsserviços.
-
-As mudanças da Fase 4 devem ser aplicadas nos destinos canônicos:
-
-- governança, contratos, ADRs e roadmap: [`../oficina-platform`](../oficina-platform)
-- domínio de ordens de serviço, clientes e veículos: [`../oficina-os-service`](../oficina-os-service)
-- domínio financeiro, orçamento, aprovação e pagamento: [`../oficina-billing-service`](../oficina-billing-service)
-- domínio de catálogo técnico, estoque e execução: [`../oficina-execution-service`](../oficina-execution-service)
-- infraestrutura executável de banco, Kubernetes, mensageria e dependências compartilhadas: [`../oficina-infra`](../oficina-infra)
-
-Use este repositório apenas para consulta, cópia controlada de código/testes/seeds e comparação funcional, conforme o [Plano de Decomposição do oficina-app](../oficina-platform/docs/oficina-app-decomposition.md) e o [Plano de migração para o repositório unificado de infraestrutura](../oficina-platform/docs/infrastructure-migration-plan.md). Os repositórios `../oficina-infra-db` e `../oficina-infra-k8s` também são referências históricas para a Fase 4; novos ajustes de infraestrutura pertencem ao `../oficina-infra`.
-
-As seções abaixo documentam o fluxo legado do laboratório e a estrutura histórica do monólito. Elas não substituem os contratos, READMEs e workflows dos microsserviços da Fase 4.
-
-## Propósito histórico
-
-API principal legada da Oficina, responsável pelos fluxos de atendimento, clientes, veículos, ordens de serviço, catálogo de peças/serviços e estoque antes da decomposição em microsserviços. O serviço é uma aplicação Quarkus publicada como imagem Docker no ECR e executada no EKS do laboratório legado, consumindo o PostgreSQL do `oficina-infra-db` e os tokens emitidos pelo `oficina-auth-lambda`.
+API principal da Oficina, responsável pelos fluxos de atendimento, clientes, veículos, ordens de serviço, catálogo de peças/serviços e estoque. O serviço é uma aplicação Quarkus publicada como imagem Docker no ECR e executada no EKS do laboratório, consumindo o PostgreSQL do `oficina-infra-db` e os tokens emitidos pelo `oficina-auth-lambda`.
 
 ## Tecnologias utilizadas
 
@@ -32,15 +16,15 @@ API principal legada da Oficina, responsável pelos fluxos de atendimento, clien
 - PostgreSQL, Docker Compose, Docker, ECR e EKS
 - Kubernetes manifests em `k8s/` e GitHub Actions
 
-## Deploy e teste legados da suíte
+## Deploy e teste da suíte
 
-O deploy integrado legado não deve começar por este repositório. Depois de promover as mudanças necessárias para `main`, o fluxo histórico era iniciado pelo repositório `../oficina-infra-k8s`:
+O deploy integrado não deve começar por este repositório. Depois de promover as mudanças necessárias para `main`, execute o deploy pelo repositório `../oficina-infra-k8s`:
 
 ```text
 oficina-infra-k8s -> Actions -> Deploy Lab -> Run workflow
 ```
 
-O `Deploy Lab` do `oficina-infra-k8s` aplicava a infraestrutura e disparava o deploy do `oficina-infra-db`; o deploy do banco executava RDS, migrations e seed e, ao final, disparava automaticamente o workflow `deploy-app-lab.yml` deste repositório e o `deploy-lambda-lab.yml` do `oficina-auth-lambda`. Esse fluxo permanece documentado apenas como referência operacional legada.
+O `Deploy Lab` do `oficina-infra-k8s` aplica a infraestrutura e dispara o deploy do `oficina-infra-db`; o deploy do banco executa RDS, migrations e seed e, ao final, dispara automaticamente o workflow `deploy-app-lab.yml` deste repositório e o `deploy-lambda-lab.yml` do `oficina-auth-lambda`. Use o workflow deste repositório diretamente apenas para operação pontual da aplicação, não como caminho principal da suíte.
 
 O teste principal do laboratório fica neste repositório:
 
@@ -54,13 +38,13 @@ Para rodar via port-forward/local, use o default do script:
 ./scripts/validar-metricas-paineis.sh
 ```
 
-Aplicação Quarkus da oficina mecânica, organizada como um monólito modular e publicada no laboratório legado como imagem Docker em ECR com rollout no EKS.
+Aplicação Quarkus da oficina mecânica, organizada como um monólito modular e publicada no laboratório como imagem Docker em ECR com rollout no EKS.
 
 O repositório segue o mesmo ciclo de versionamento do `oficina-auth-lambda`: a versão fechada vem de `project.version` no `pom.xml`, o `push` em `develop` executa os testes e abre PR para `main`, e o deploy só acontece depois que esse PR é aceito.
 
-## Escopo histórico deste repositório
+## Escopo deste repositório
 
-Este repositório concentrava apenas o que pertencia à aplicação monolítica:
+Este repositório concentra apenas o que pertence à aplicação:
 
 - código da API e regras de negócio
 - módulos de domínio `atendimento` e `gestao_de_pecas`
@@ -72,28 +56,23 @@ Este repositório concentrava apenas o que pertencia à aplicação monolítica:
 
 Itens que não são mais gerenciados aqui:
 
-- implementações canônicas da Fase 4
-- contratos, ADRs e roadmap da plataforma
 - provisionamento de infraestrutura cloud ou Terraform
 - manifests e operação de Kubernetes
-- recursos canônicos de infraestrutura do `oficina-infra`
 - artefatos do domínio administrativo
 - pipelines de deploy da plataforma
 
 ## Relação com os demais repositórios
 
-Na Fase 4, este repositório não é dependência operacional dos microsserviços. Ele serve como referência histórica para decisões de decomposição documentadas no `../oficina-platform`. Na operação legada, a aplicação dependia de contratos e ambientes providos por outros repositórios do ecossistema:
+A aplicação depende de contratos e ambientes providos por outros repositórios do ecossistema. Na prática:
 
-- este repositório entregava a API monolítica e sua imagem executável
+- este repositório entrega a API e sua imagem executável
 - o repositório `../oficina-infra-db` gerencia RDS, migrations, seed de laboratório e o secret `oficina-database-env`
 - o repositório `../oficina-infra-k8s` gerencia EKS, ECR e API Gateway
-- este repositório aplicava os manifests mínimos da aplicação quando o Deployment ainda não existia e, nos deploys seguintes, atualizava somente a imagem
-- este repositório criava/reaplicava o secret Kubernetes `oficina-jwt-keys` a partir do AWS Secrets Manager
-- o repositório do domínio administrativo evoluía de forma independente, sem compartilhar código de negócio aqui
+- este repositório aplica os manifests mínimos da aplicação quando o Deployment ainda não existe e, nos deploys seguintes, atualiza somente a imagem
+- este repositório cria/reaplica o secret Kubernetes `oficina-jwt-keys` a partir do AWS Secrets Manager
+- o repositório do domínio administrativo evolui de forma independente, sem compartilhar código de negócio aqui
 
-Para a Fase 4, os destinos canônicos são os microsserviços `../oficina-os-service`, `../oficina-billing-service` e `../oficina-execution-service`, com infraestrutura executável em `../oficina-infra`.
-
-## Convenções legadas padronizadas com os repos de infra
+## Convenções padronizadas com os repos de infra
 
 - ambiente GitHub Actions: `lab`
 - nome padrão da infra compartilhada: `eks-lab`
@@ -104,7 +83,7 @@ Para a Fase 4, os destinos canônicos são os microsserviços `../oficina-os-ser
 - tag da imagem: `project.version`
 - release GitHub: `v<project.version>`
 
-## Estrutura legada
+## Estrutura
 
 - `src/main/java`: domínios, casos de uso, adapters e recursos HTTP
 - `src/test/java`: testes unitários e de integração
@@ -274,9 +253,9 @@ Para gerar a imagem localmente:
 ./scripts/build-image.sh oficina-app:local
 ```
 
-## Deploy legado
+## Deploy
 
-O caminho principal de deploy da suíte legada começava no `../oficina-infra-k8s`, pelo workflow `Deploy Lab`. Este repositório mantém o workflow [`.github/workflows/deploy-app-lab.yml`](.github/workflows/deploy-app-lab.yml), que era disparado automaticamente pelo encadeamento `oficina-infra-k8s -> oficina-infra-db -> oficina-app` e também podia ser executado manualmente em `main` para operação pontual da aplicação.
+O caminho principal de deploy da suíte começa no `../oficina-infra-k8s`, pelo workflow `Deploy Lab`. Este repositório mantém o workflow [`.github/workflows/deploy-app-lab.yml`](.github/workflows/deploy-app-lab.yml), que é disparado automaticamente pelo encadeamento `oficina-infra-k8s -> oficina-infra-db -> oficina-app` e também pode ser executado manualmente em `main` para operação pontual da aplicação.
 
 Workflows deste repositório:
 
