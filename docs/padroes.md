@@ -24,6 +24,12 @@ Exemplos observados:
 - `br.com.oficina.atendimento.framework.web.*`
 - `br.com.oficina.gestao_de_pecas.framework.db.*`
 
+Para reutilizar essas regras em outros repositórios, use os artefatos em `docs/templates/monolito-modular/`:
+
+- `AGENTS.template.md` para instruções de agentes;
+- `ArchitectureConstraintsTest.template.java` para constraints executáveis em JUnit;
+- `src/test/java/br/com/oficina/architecture/ArchitectureConstraintsTest.java` como exemplo vivo aplicado neste repositório.
+
 ### Regra prática
 
 - Regra de negócio fica em `core`.
