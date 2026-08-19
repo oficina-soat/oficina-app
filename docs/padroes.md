@@ -24,7 +24,13 @@ Exemplos observados:
 - `br.com.oficina.atendimento.framework.web.*`
 - `br.com.oficina.gestao_de_pecas.framework.db.*`
 
-Para reutilizar essas regras em outros repositórios, use os artefatos em `docs/templates/monolito-modular/`:
+Para reutilizar essas regras em outros repositórios, prefira o repositório irmão
+[`quarkus-clean-architecture-template`](../../quarkus-clean-architecture-template): um
+projeto Quarkus completo, compilável e testável, com um módulo de exemplo ponta a ponta
+(entidade, gateway, use cases, controller, presenter, resource e adapter) e
+`scripts/init-project.sh` para gerar um projeto novo (nome, pacote e módulos) a partir
+dele. Use os artefatos estáticos em `docs/templates/monolito-modular/` apenas quando não
+for possível clonar aquele repositório:
 
 - `AGENTS.template.md` para instruções de agentes;
 - `ArchitectureConstraintsTest.template.java` para constraints executáveis em JUnit;

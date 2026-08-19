@@ -2,6 +2,8 @@
 
 Este diretório contém artefatos reutilizáveis para aplicar em outros repositórios o mesmo estilo arquitetural usado no `oficina-app`.
 
+**Prefira o repositório irmão [`quarkus-clean-architecture-template`](../../../../quarkus-clean-architecture-template)** para novos projetos: é um projeto Quarkus completo, compilável e testável, com módulo de exemplo ponta a ponta e `scripts/init-project.sh` para gerar o projeto novo já com nome, pacote e módulos substituídos. Os artefatos abaixo servem para repositórios já existentes, onde não é possível partir daquele template, ou como referência estática das regras.
+
 ## Arquivos
 
 - `AGENTS.template.md`: instruções para agentes seguirem o padrão de arquitetura, implementação, validação e versionamento.
